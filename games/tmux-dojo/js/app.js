@@ -5363,6 +5363,24 @@
       var r = k.getBoundingClientRect();
       return { l: r.left - tr.left - 4, t: r.top - tr.top - 4, r: r.right - tr.left + 4, b: r.bottom - tr.top + 4 };
     });
+    // In copy mode, nor on the lines being read: from the cursor's line to
+    // the line the question wants (gold or red), whole pane wide.
+    var ap = S.session && T.activePane(T.activeWindow(S.session)), act = $(':scope > .pane.active', term);
+    if (ap && ap.mode === 'copy' && act) {
+      var ar = act.getBoundingClientRect(), band = [];
+      var cl = $('[data-ln="' + ap.cy + '"]', act);
+      if (cl) band.push(cl.getBoundingClientRect());
+      $$('.sh-gold, .sh-err', act).forEach(function (g) {
+        var gr = g.getBoundingClientRect();
+        if (gr.bottom > ar.top && gr.top < ar.bottom) band.push(gr);
+      });
+      if (band.length) {
+        var bt = Math.min.apply(null, band.map(function (r) { return r.top; })), bb = Math.max.apply(null, band.map(function (r) { return r.bottom; }));
+        // Five lines round it too: the lines the player moves through next.
+        var lh = band[0].height || 20;
+        keep.push({ l: ar.left - tr.left, t: Math.max(ar.top, bt - 5 * lh) - tr.top, r: ar.right - tr.left, b: Math.min(ar.bottom, bb + 5 * lh) - tr.top });
+      }
+    }
     // Nor under 始め while it shows: on a phone it sits where the card goes.
     var bn = $('#banner');
     if (bn && bn.classList.contains('show')) {

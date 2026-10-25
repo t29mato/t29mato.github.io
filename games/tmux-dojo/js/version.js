@@ -2,4 +2,4 @@
 // number (how many times the site has been published), the commit and the
 // day when it copies the site; a local copy says "dev".
 window.ADV = window.ADV || {};
-window.ADV.VERSION = { v: '1.0.0', deploy: 39, commit: '37d979b', at: '2026-10-24' };
+window.ADV.VERSION = { v: '1.0.0', deploy: 40, commit: '0d89e1a', at: '2026-10-26' };
