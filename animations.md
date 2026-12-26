@@ -14,26 +14,26 @@ animations:
       Five surfers, one breakwater, and the wrong idea about safety. A beginner
       who could not swim lost his depth beside the tetrapods and was carried
       out; everything after that turned on four judgements.
-    note: Built from one participant's account — satellite overview, seven numbered positions, no fatality.
+    note: A 3D reconstruction from one participant's account, with the swell solved over the seabed. Just under three minutes, narrated, no fatality.
 
   - name: Kashima-nada — headland drift
     img: /assets/showcase/kashimanada.jpg
-    url: /animations/kashimanada-headland-incident/animation.html
+    url: /animations/kashimanada-headland-incident/
     tags: [Reconstruction, Surf safety]
     blurb: >-
-      A canvas reenactment of a near-drowning in a headland rip at Top Sante,
-      played out in real time along the beach.
-    note: Twelve scenes, with the headland geometry taken from the prefecture's own pamphlet.
+      Ten minutes, four hundred metres sideways. My own near-drowning beside a
+      headland at Top Sante, seen from the sand, from the air and from the
+      water.
+    note: Thirteen narrated scenes in 3D, with the headland geometry taken from the prefecture's own pamphlet.
 
   - name: Gojo vs Sukuna
     img: /assets/showcase/gojo-vs-sukuna.jpg
     url: /animations/gojo-vs-sukuna/
     tags: [Silhouette, Fan work]
     blurb: >-
-      The Shibuya duel drawn as two lights over a dark city — blue against red,
-      techniques named one line at a time, and two domains opening on a split
-      screen.
-    note: One minute three seconds, silent.
+      The Shibuya duel in silhouette, blue against red. Infinity stops a fist,
+      Dismantle takes the skyline, and two domains open on a split screen.
+    note: Ninety seconds, drawn live in the browser. Narrated, with synthesised sound.
 ---
 
 # Animations
