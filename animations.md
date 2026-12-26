@@ -29,11 +29,11 @@ animations:
   - name: Gojo vs Sukuna
     img: /assets/showcase/gojo-vs-sukuna.jpg
     url: /animations/gojo-vs-sukuna/
-    tags: [Silhouette, Fan work]
+    tags: [3D, Fan work]
     blurb: >-
-      The Shibuya duel in silhouette, blue against red. Infinity stops a fist,
-      Dismantle takes the skyline, and two domains open on a split screen.
-    note: Ninety seconds, drawn live in the browser. Narrated, with synthesised sound.
+      The Shibuya duel in cel-shaded 3D. Infinity stops a fist and the rain with
+      it, Dismantle takes the skyline, and two domains open on a split screen.
+    note: Ninety seconds, rendered live in the browser. Narrated, with synthesised sound.
 ---
 
 # Animations

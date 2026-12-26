@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gojo vs Sukuna</title>
-<meta name="description" content="A ninety-second silhouette fan animation of the Shibuya duel, drawn live in the browser: Infinity, Dismantle, Hollow Purple, and two domains opening at once.">
+<meta name="description" content="A ninety-second 3D fan animation of the Shibuya duel, rendered live in the browser: Infinity, Dismantle, Mahoraga, Hollow Purple, and two domains opening at once.">
 <link rel="stylesheet" href="../lib/player.css">
 <style>
 :root{--scheme:dark;--bg:#0c1024;--ink:#eef0fb;--dim:#a9b0d2;--line:#2b3260;--accent:#f4f1ff;--on-accent:#12142c;--sans:"Avenir Next","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--display:italic 800 1em/1 "Avenir Next Condensed","Roboto Condensed","Arial Narrow","Avenir Next",Arial,sans-serif}
@@ -14,13 +14,14 @@
 .split section{padding:clamp(40px,6vw,84px) max(5vw,18px)}
 .void{background:#123a9c;color:#eef4ff;--dim:#c5d6ff}.shrine{background:#a3151c;color:#fff1ec;--dim:#ffd0c6}
 .split h2{font:var(--display);font-size:clamp(34px,5vw,68px);margin:0 0 16px}.split p{margin:0;max-width:44ch;font-size:18px}
+.player:not(.ready):not(.failed) .go{opacity:.55;pointer-events:none}
 @media(max-width:760px){.stage::after{background:linear-gradient(to bottom,rgba(8,10,34,.85),rgba(8,10,34,.3) 55%,rgba(8,10,34,0))}.split{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <section class="player" id="player" aria-label="Animation">
   <div class="stage">
-    <canvas class="view" role="img" aria-label="Two silhouettes, one lit blue and one lit red, fight across a night-time crossing in Shibuya until both open their domains at once."></canvas>
+    <canvas class="view" role="img" aria-label="A 3D animation: a white-haired fighter in a dark uniform and a tattooed fighter in a white kimono fight across a rain-soaked Shibuya crossing at night, until both open their domains at once."></canvas>
     <div class="title"><h1>Gojo vs Sukuna</h1><p>Shibuya, 31 October. The strongest of today meets the strongest in history.</p></div>
     <button class="go" type="button"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 3l12 7-12 7z"/></svg>Watch, 90 seconds</button>
     <div class="nogl">This animation needs WebGL, which this browser does not offer.</div>
@@ -28,18 +29,18 @@
   </div>
 </section>
 <div class="split">
-  <section class="void"><h2>Unlimited Void</h2><p>Everything, all at once. Drawn as a bright centre with no edge: rings, stars and lines that never arrive.</p></section>
-  <section class="shrine"><h2>Malevolent Shrine</h2><p>A domain without walls. One building on red water, and cuts that land wherever there is something to cut.</p></section>
+  <section class="void"><h2>Unlimited Void</h2><p>Everything, all at once. A black sun with light falling around it, and lines coming in from every side that never finish arriving.</p></section>
+  <section class="shrine"><h2>Malevolent Shrine</h2><p>A domain without walls. One building on red water, a mouth where the altar should be, and cuts that land wherever there is something to cut.</p></section>
 </div>
 <section class="band"><div class="in two">
-  <div><h2>Drawn while you watch</h2></div>
+  <div><h2>Rendered while you watch</h2></div>
   <div>
-    <p>There is no video file here. Both fighters are jointed silhouettes, and each frame is computed from the clock alone, so you can drag the timeline to any instant, step backwards through a clash, or run it at half speed.</p>
+    <p>There is no video file here. The two fighters, the giant and the whole crossing are 3D models written in code, lit and inked like cel animation on your own graphics card. Each frame is computed from the clock alone, so you can drag the timeline to any instant, step backwards through a clash, or run it at half speed.</p>
     <p>The city keeps its damage. Towers cut by Dismantle stay cut, and the trench left by Hollow Purple is still there at dawn. The rain runs on the same clock, which is how Infinity can stop it in the air. Effects are synthesised in the page and the narration is a synthetic voice (Kokoro-82M, Apache 2.0); the sound switch is beside the timeline. Bright flashes are part of the piece, and are toned down if your system asks for reduced motion.</p>
   </div>
 </div></section>
 <footer class="band"><div class="in foot">
-  <p>An unofficial, non-commercial fan animation using original silhouettes; no artwork, footage or music from the series is reproduced. Jujutsu Kaisen and its characters belong to their respective rights holders.</p>
+  <p>An unofficial, non-commercial fan animation using original models; no artwork, footage or music from the series is reproduced. Jujutsu Kaisen and its characters belong to their respective rights holders.</p>
   <p>Built by Claude Opus 5.6, replacing an August 2026 video. <a href="/animations/">All animations</a></p>
 </div></footer>
 <script type="module" src="scene.js"></script>
