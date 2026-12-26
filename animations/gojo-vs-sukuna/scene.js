@@ -180,18 +180,9 @@ const cy = S[4], SL = [ // slashes that cross the frame
 const SHL = []; { const r = FXL.rng(77); for (let i = 0; i < 46; i++) SHL.push([S[8] + 5.2 + i * .135 + r() * .1, (r() - .5) * 9, .6 + r() * 5, -3.5 - r() * 7, (r() - .5) * 2.6, 6 + r() * 12, (r() - .5) * .6, .07 + r() * .12]); }
 
 /* ---------- sound ---------- */
-let ac, bus, noise, drone, wetG;
-const voice = narration('narration.mp3', [[1.6,4.0],[8.6,11.6],[16.3,18.6],[22.5,24.5],[33.1,35.2],[42.6,47.2],[53.0,56.0],[59.8,63.3],[68.9,72.5],[83.2,85.9]]);
-function audio() { ac = new (window.AudioContext || window.webkitAudioContext)(); const c = ac.createDynamicsCompressor(); bus = ac.createGain(); bus.gain.value = .55; bus.connect(c).connect(ac.destination); noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; drone = ac.createGain(); drone.gain.value = 0; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 240; for (const h of [55, 55.4, 82.4, 110.7]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = h; const g = ac.createGain(); g.gain.value = .07; o.connect(g).connect(f); o.start(); } f.connect(drone).connect(bus); const rs = ac.createBufferSource(), rf = ac.createBiquadFilter(); rs.buffer = noise; rs.loop = true; rf.type = 'highpass'; rf.frequency.value = 1700; wetG = ac.createGain(); wetG.gain.value = 0; rs.connect(rf).connect(wetG).connect(bus); rs.start(); }
-const env = (v, a, d) => { const g = ac.createGain(), n = ac.currentTime; g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(v, n + a); g.gain.exponentialRampToValueAtTime(.0001, n + a + d); g.connect(bus); return g; };
-const hiss = (v, a, d, type, f0, f1, q = 1) => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), n = ac.currentTime; s.buffer = noise; s.loop = true; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, n); f.frequency.exponentialRampToValueAtTime(f1, n + a + d); s.connect(f).connect(env(v, a, d)); s.start(n, Math.random()); s.stop(n + a + d + .05); };
-const tone = (v, a, d, type, f0, f1) => { const o = ac.createOscillator(), n = ac.currentTime; o.type = type; o.frequency.setValueAtTime(f0, n); o.frequency.exponentialRampToValueAtTime(f1, n + a + d); o.connect(env(v, a, d)); o.start(); o.stop(n + a + d + .05); };
-const FX = {
-  hit: k => { tone(.9 * min(1.2, k), .004, .32, 'sine', 170, 38); hiss(.45 * k, .002, .16, 'lowpass', 3800, 300); hiss(.16 * k, .001, .05, 'highpass', 5200, 3000); }, boom: () => { tone(1, .01, 1.9, 'sine', 90, 24); hiss(.6, .01, 1.5, 'lowpass', 1500, 70); hiss(.2, .3, 2, 'lowpass', 420, 90); }, whoosh: () => hiss(.22, .12, .22, 'bandpass', 500, 2600, 1.2), step: () => { hiss(.18, .004, .14, 'lowpass', 1600, 300); tone(.12, .003, .08, 'sine', 130, 70); },
-  cut: () => { hiss(.3, .01, .22, 'bandpass', 7800, 2100, 5); tone(.07, .003, .35, 'triangle', 2700, 2300); }, tick: () => { tone(.4, .002, .5, 'triangle', 620, 610); tone(.24, .002, .9, 'sine', 1240, 1225); tone(.3, .002, .12, 'square', 90, 60); }, rise: () => { tone(.22, 1.7, .25, 'sawtooth', 60, 520); hiss(.2, 1.7, .2, 'bandpass', 200, 4200, 2); }, rumble: () => hiss(.6, .7, 2.2, 'lowpass', 130, 80), collapse: () => { hiss(.7, .5, 4.2, 'lowpass', 380, 70); hiss(.12, .4, 3, 'bandpass', 2400, 700, .7); tone(.5, .3, 3.2, 'sine', 52, 28); },
-  bell: () => { for (const f of [220, 331, 442, 667]) tone(.13, .02, 3.6, 'sine', f, f * .997); }, freeze: () => { tone(.16, .02, 2.6, 'sine', 1760, 1700); tone(.1, .05, 3.4, 'sine', 2217, 2210); }, pull: () => { tone(.4, .8, 2.6, 'sine', 120, 42); hiss(.25, 1.2, 1.8, 'bandpass', 900, 140, 1.5); }, glass: () => { for (let i = 0; i < 7; i++) tone(.07, .002 + i * .013, .5 + i * .12, 'triangle', 2100 + i * 511, 1900 + i * 470); hiss(.4, .004, .9, 'highpass', 3000, 6500); }
-};
-const CUES = [...HITS.map(h => [h[0], h[4] > 1.5 ? 'boom' : 'hit', h[4]]), ...SL.map(([a]) => [a, 'cut']), ...SHL.filter((_, i) => i % 3 === 0).map(([a]) => [a, 'cut']), [S[2] + 1.75, 'freeze'], [S[2] + .7, 'whoosh'], [at3 + .2, 'whoosh'], [at3 + 1, 'whoosh'], [at3 + 2.2, 'whoosh'], [at3 + 3.6, 'whoosh'], [at3 + 5.95, 'whoosh'], [at3 + 8.6, 'whoosh'], [cy + 3.7, 'collapse'], [S[5] + 1.6, 'rumble'], [S[5] + 5.7, 'tick'], [S[5] + 6.2, 'tick'], [S[5] + 7.3, 'whoosh'], [S[6] + .3, 'pull'], [S[6] + 3.7, 'rise'], [S[7] + 2, 'rise'], [S[7] + 4.4, 'collapse'], [S[8] + 1, 'bell'], [S[8] + 2.5, 'boom'], [S[8] + 9.6, 'rise'], [S[8] + 11.6, 'glass'], [S[8] + 11.62, 'boom'], [S[9] + 1.2, 'bell']].sort((a, b) => a[0] - b[0]);
+// Music and effects are one recorded track laid out on story time, like the
+// narration. Moving a hit in HITS means rebuilding it: _scripts/gojo/score.py
+const voice = narration('narration.mp3', []), score = narration('score.mp3', [], .04);
 
 /* ---------- run ---------- */
 async function start() {
@@ -289,14 +280,13 @@ async function start() {
 
   // Compile every material and upload every mesh now, so nothing hitches the first time it is hit.
   { const was = []; scene.traverse(o => { was.push([o, o.visible]); o.visible = true; }); setCam([0, 2, 12, 0, 2, 0, 50]); R.setRenderTarget(post.A); R.render(scene, cam); R.setRenderTarget(null); for (const [o, v] of was) o.visible = v; }
-  let last = 0, ms = 16, tuned = 0, prev = 0; root.classList.add('ready');
+  let ms = 16, tuned = 0, prev = 0; root.classList.add('ready');
   const p = createPlayer({
-    root, chapters, toggles: [{ id: 'snd', label: 'Sound', on: true }], onSeek: t => { last = t; }, unlock() { if (!ac) audio(); if (ac.state === 'suspended') ac.resume(); voice.unlock(); },
+    root, chapters, toggles: [{ id: 'snd', label: 'Sound', on: true }], unlock() { voice.unlock(); score.unlock(); },
     onFrame(t, dt, wall, s) {
       const now = performance.now(), d = now - prev; prev = now; if (d > 0 && d < 200) ms = lerp(ms, d, .06); if (now - tuned > 1500) { tuned = now; if (ms > 23 && Q > .5) { Q *= .85; size(); } }
       const idle = !root.classList.contains('started'); draw(idle ? S[1] + 5.4 + sin(wall * .3) * .3 : t, wall, idle);
-      const on = s.on('snd') && s.playing; voice.frame(t, s, s.on('snd')); if (ac) { const n = ac.currentTime, talk = voice.speaking(t), fz = t > S[2] + 1.72 && t < S[2] + 6.6; bus.gain.setTargetAtTime(talk ? .34 : .55, n, .1); wetG.gain.setTargetAtTime(on && !fz && t < S[8] + 2.4 && !(t > S[7] + 2.6 && t < S[7] + 5.6) ? .05 : 0, n, .08); drone.gain.setTargetAtTime(on ? (fz ? .15 : t > S[8] && t < S[9] - 2 ? 1 : t > S[9] - 2 ? .2 : .55) : 0, n, .15); }
-      if (on && t > last && t - last < .5) for (const [a, f, k] of CUES) if (a > last && a <= t) FX[f](k); last = t;
+      voice.frame(t, s, s.on('snd')); score.frame(t, s, s.on('snd'));
     }
   }); window.__p = p; window.__r = R;
 }

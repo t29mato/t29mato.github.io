@@ -3,9 +3,10 @@
 // synthesised here from the same wave solution that draws the picture.
 const AC = window.AudioContext || window.webkitAudioContext;
 
-// spans: [[start, end], ...] of speech, in story seconds
-export function narration(url, spans) {
-  const el = new Audio(); el.preload = 'none'; el.preservesPitch = true; let asked = false, ready = false, retry = 0;
+// spans: [[start, end], ...] of speech, in story seconds; tol: how far the file
+// may drift from the picture before it is pulled back (tight for scored hits)
+export function narration(url, spans, tol = .3) {
+  const el = new Audio(); el.preload = 'none'; el.preservesPitch = true; let asked = false, ready = false, retry = 0, sync = 0, lag = 0, tries = 0;
   // Fetched whole: a plain file server without range requests cannot seek.
   const load = () => { asked = true; fetch(url).then(r => { if (!r.ok) throw Error(r.status); return r.blob(); }).then(b => { el.src = URL.createObjectURL(b); ready = true; }).catch(e => console.warn('narration unavailable', e)); };
   if ('requestIdleCallback' in window) requestIdleCallback(load); else setTimeout(load, 1200);
@@ -18,7 +19,13 @@ export function narration(url, spans) {
       if (!ready) return; const go = on && S.playing && t < S.total - .05;
       if (!go) { if (!el.paused) el.pause(); return; }
       if (el.playbackRate !== S.speed) el.playbackRate = S.speed;
-      if (Math.abs(el.currentTime - t) > .3 && !el.seeking) el.currentTime = t;
+      // A seek takes a moment to sound, so aim ahead by what the last one lost, and
+      // give up after a few tries: a small constant offset is better than gaps.
+      const off = t - el.currentTime, now = performance.now(), far = Math.abs(off) > .3;
+      if (!el.seeking && (far || now > sync) && (far || Math.abs(off) > tol && !el.paused && tries < 4)) {
+        if (far) tries = 0; else { tries++; lag = Math.max(0, Math.min(.25, lag + off / S.speed)); }
+        el.currentTime = t + lag * S.speed; sync = now + 500;
+      }
       if (el.paused && performance.now() > retry) { retry = performance.now() + 400; el.play().catch(() => {}); }
     }
   };

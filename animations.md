@@ -33,7 +33,7 @@ animations:
     blurb: >-
       The Shibuya duel in cel-shaded 3D. Infinity stops a fist and the rain with
       it, Dismantle takes the skyline, and two domains open on a split screen.
-    note: Ninety seconds, rendered live in the browser. Narrated, with synthesised sound.
+    note: Ninety seconds, rendered live in the browser. Narrated, with an original score.
 ---
 
 # Animations
