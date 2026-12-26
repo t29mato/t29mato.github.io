@@ -1,27 +1,27 @@
 import { THREE, World, Surfer, boardGeometry, track, camera, clamp, lerp, smooth, rng, range, segDist } from '../lib/sea.js';
 import { createPlayer } from '../lib/player.js';
 import { narration, seaSound } from '../lib/sound.js';
-const SPEECH = [[0.5,9.3],[10.3,17.9],[19.0,26.8],[27.8,35.1],[37.8,44.5],[45.8,53.0],[54.8,58.9],[61.8,73.0],[74.8,82.6],[86.8,92.1],[93.8,100.3],[102.8,110.5],[111.8,118.5],[120.8,129.7],[132.8,139.9],[141.8,149.9],[153.8,159.9],[161.8,167.9]];
+const SPEECH = [[0.5,9.3],[10.3,17.9],[19.0,26.8],[27.8,35.1],[37.8,44.5],[45.8,53.3],[54.8,58.9],[61.8,73.2],[74.8,81.6],[86.8,92.1],[93.8,100.8],[102.8,110.5],[111.8,118.5],[120.8,128.8],[132.8,139.9],[141.8,149.9],[153.8,160.0],[161.8,167.9]];
 
 const root = document.getElementById('player');
 const chapters = [
   { d: 9.8, clock: '8 August, about 10:00', title: 'The south breakwater', text: 'Ōarai Sun Beach, Ibaraki. The water beside the breakwater is deeper than it looks from the sand, and the current runs seaward along it.' },
   { d: 8.7, clock: 'About 10:00', title: 'No gaps between the sets', text: 'The forecast was 1.3 m at 10.3 seconds. In the water it felt like 1.5 to 2 m, and the sets kept coming. That shaped every decision that followed.' },
-  { d: 8.8, clock: 'Before', title: 'Five surfers, all friends', text: 'A and B are beginners on rental boards. Nobody is watching anybody.' },
-  { d: 10, clock: 'About 5 minutes', title: 'A loses his depth', text: 'He cannot swim. He shouts for help for roughly five minutes and nobody notices. From a distance he is just a person beside a board.' },
+  { d: 8.8, clock: 'Before', title: 'Five surfers, all friends', text: 'Beginner A and Intermediate B are out on rental boards. Nobody is watching anybody.' },
+  { d: 10, clock: 'About 5 minutes', title: 'Beginner A loses his depth', text: 'He cannot swim. He shouts for help for roughly five minutes and nobody notices. From a distance he is just a person beside a board.' },
   { d: 8, clock: 'Carried out', title: 'The current takes him along the rocks', text: 'He cannot reach the breakwater on his own. The water beside it carries him past the blocks, away from the beach.' },
-  { d: 9, clock: 'The first judgement', title: 'B gets there first', text: '“If we can get up onto the breakwater, we’re saved.” B is a beginner too, and it is the wrong call.' },
+  { d: 9, clock: 'The first judgement', title: 'Intermediate B gets there first', text: '“If we can get up onto the breakwater, we’re saved.” B is not a beginner, and it is still the wrong call.' },
   { d: 7, clock: 'At the blocks', title: 'The waves break hardest here', text: 'They try to climb out. Set after set lands straight on the rocks.' },
   { d: 13, clock: 'At the blocks', title: 'A is wedged between two tetrapods', text: 'A wave drives him into the gap and the next ones slam him against the concrete. The loose boards are thrown at the blocks until both are wrecked.' },
-  { d: 12, clock: 'The second judgement', title: 'C climbs onto the blocks', text: 'C is an intermediate, not the most experienced person out there. C braces against the sets and hauls A out of the gap.' },
+  { d: 12, clock: 'The second judgement', title: 'Intermediate C climbs onto the blocks', text: 'C is not the most experienced person out there. C braces against the sets and hauls A out of the gap.' },
   { d: 7, clock: 'Clear of the blocks', title: 'Out, but only by a few metres', text: 'C gets both of them to 4. One more set would put them back on the rocks.' },
-  { d: 9, clock: 'The alarm', title: 'D shouts and points', text: 'E has just ridden a wave in. Twenty metres away, D is pointing at 4.' },
+  { d: 9, clock: 'The alarm', title: 'Surfer D raises the alarm', text: 'D shouts and points at 4. Twenty metres away, Experienced E has just ridden a wave in, and sees it.' },
   { d: 9, clock: 'The approach', title: 'E goes out and around', text: 'Not straight across. Paddling out and coming back from seaward is faster than fighting the sets broadside.' },
   { d: 9, clock: 'The third judgement', title: '“You’re OK, you’re OK.”', text: 'A and B are hanging off a single board, A exhausted. E decides this is not a rescue yet. It is a pause, in the wrong place.' },
-  { d: 12, clock: 'About 5 minutes', title: 'Thirty metres straight into the swell', text: 'Both of them on E’s board, holding his leash. C pushes from behind. It felt like ten minutes.' },
+  { d: 12, clock: 'About 5 minutes', title: 'Thirty metres straight into the swell', text: 'A and B lie on E’s board, holding his leash. E tows, C pushes from behind. It felt like ten minutes.' },
   { d: 9, clock: '10 to 15 minutes', title: 'Waiting for a lull that never comes', text: 'The pull toward the rocks is gone. “We’re all right now.” But the sets toward the beach do not ease.' },
   { d: 12, clock: 'The fourth judgement', title: 'So they use the waves', text: '“When a big one comes, hold your breath, and do not let go of the board.” Three or four big ones carry them in.' },
-  { d: 8, clock: 'Standing depth', title: 'Nobody drowned', text: 'A has cuts from the tetrapods. Both rental boards are destroyed, ¥40,000 each.' },
+  { d: 8, clock: 'Standing depth', title: 'Nobody drowned', text: 'Beginner A has cuts from the tetrapods. Both rental boards are destroyed, ¥40,000 each.' },
   { d: 12, clock: 'The whole path', title: 'Away from the structure first', text: 'Out of depth, onto the blocks, clear of them, thirty metres offshore, and only then the beach.' }
 ];
 const S0 = []; { let a = 0; for (const c of chapters) { S0.push(a); a += c.d; } S0.push(a); } const S = i => S0[i];
@@ -39,7 +39,7 @@ const mound = (x, z) => 3.5 - Math.max(0, axis(x, z) - 3) * .75;
 const ground = (x, z) => { let y = -bed(x, z); if (z > 18) y = Math.max(y, lerp(y, 5 + Math.sin(x * .06), smooth(18, 34, z))); if (z > 60) y = 5; return Math.max(y, mound(x, z)); };
 
 const P = { 1: [-62, -84], 2: [-10, -72], 3: [10.4, -100], 4: [5, -107], 5: [-42, -88], 6: [-13, -131], 7: [-48, -48] };
-const COL = { A: '#e2432b', B: '#f2a51d', C: '#35a467', D: '#8b9daa', E: '#3b86dc' };
+const COL = { A: '#e2432b', B: '#f2a51d', C: '#35a467', D: '#8b9daa', E: '#3b86dc' }, NAME = { A: 'Beginner A', B: 'Intermediate B', C: 'Intermediate C', D: 'Surfer D', E: 'Experienced E' };
 
 function start() {
   const world = new World({
@@ -80,7 +80,7 @@ function start() {
     A: tr([[0, -20, -56], [S(2), -19, -58], [S(3), -14, -66], [S(3) + 3, 2], [S(4), -8, -75], [S(5), 5, -109], [S(5) + 4, 6.5, -113], [S(6), 7, -111], [S(6) + 5, 7.6, -103], [S(7), 7.4, -101.4], [hit - .3, 7.2, -101], [hit + .7, 3], [S(8) + 6.6, 3], [S(8) + 9, 9, -102.6], [S(9), 7.6, -103.6], [S(9) + 4, 4], [S(13) + 1, 4], [S(14), 6], [S(15) + 1, 6], [S(15) + 4.2, -25, -103], [S(15) + 5.6, -27, -98], [S(15) + 8.2, -39, -70], [S(16), 7], [S(17), -46, -45]]),
     B: tr([[0, -30, -60], [S(4) + 2, -30, -64], [S(5), -6, -98], [S(5) + 3, 3.6, -110.6], [S(6), 4.6, -109.6], [S(6) + 5, 5.8, -104.8], [S(7) + 13, 4.6, -104.6], [S(8) + 8, 4, -106], [S(9) + 4, 3.8, -108.4], [S(13) + 1, 3.8, -108.4]]),
     C: tr([[0, -40, -70], [S(5), -40, -76], [S(7) + 6, -18, -94], [S(8), 0, -100], [S(8) + 2, 7.2, -99], [S(8) + 3.6, 12.4, -99.5], [S(8) + 8, 12.2, -99.6], [S(9), 8.6, -101.5], [S(9) + 4, 6.6, -105], [S(13), 6.6, -105]]),
-    D: tr([[0, 5], [S(17), 5]]),
+    D: tr([[0, 5], [S(12), 5], [S(13), -112, -96], [S(17), -112, -96]]), // D only raised the alarm: well clear of the run in
     E: tr([[0, 1], [S(10) - 6, 1], [S(10), -60, -74], [S(10) + 3.2, -57, -60], [S(10) + 5, -56, -61], [S(11), -56, -64], [S(11) + 4, -36, -112], [S(11) + 7, -10, -121], [S(12), 1.5, -110.5], [S(13), 1.5, -110.5]])
   };
   const yawOf = (f, t) => { const a = f(t - .35), b = f(t + .35), dx = b[0] - a[0], dz = b[1] - a[1]; return Math.hypot(dx, dz) < .03 ? null : Math.atan2(-dx, -dz); };
@@ -159,7 +159,7 @@ function start() {
 
       /* ---------- annotation ---------- */
       const started = root.classList.contains('started'), far = Math.hypot(c.p[0] - c.l[0], c.p[1], c.p[2] - c.l[2]) > 26;
-      const over = i === 0 || i === 17; if (started && !over) for (const [k, x, z, y] of on) { if (i === 1 && k !== 'E') continue; const g = sc(x, z); world.label('w' + k, x, Math.max(0, world.height(x, z)) + y * g, z, k, 'tag', `--c:${COL[k]};--k:${k === 'B' || k === 'D' ? '#10181b' : '#fff'}`, 0, -14); }
+      const over = i === 0 || i === 17; if (started && !over) for (const [k, x, z, y] of on) { if (i === 1 || k === 'D' && i > 11) continue; const g = sc(x, z); world.label('w' + k, x, Math.max(0, world.height(x, z)) + y * g, z, NAME[k], 'tag', `--c:${COL[k]};--k:${k === 'B' || k === 'D' ? '#10181b' : '#fff'}`, 0, -14); }
       const num = (n, off) => world.label('p' + n, P[n][0], 1, P[n][1], String(n), 'pos' + (off ? ' off' : ''));
       if (i === 17) { [2, 3, 4, 6, 7].forEach((n, k) => { if (u > k * .13) num(n); }); const say = { 2: 'out of depth', 3: 'the blocks', 4: 'not safe', 6: 'holding point', 7: 'standing depth' }; [2, 3, 4, 6, 7].forEach((n, k) => { if (u > k * .13) world.label('s' + n, P[n][0], 1, P[n][1], say[n], '', '', n === 3 ? 52 : n === 4 ? -14 : 0, n === 3 ? 0 : n === 4 ? -26 : 27); }); }
       if (i === 3 && c.i >= 4) num(2); if (i === 4) { num(2, true); num(3); } if (i === 9) { num(3, true); num(4); } if (i === 10) num(4); if (i === 11) { num(1, true); num(5, true); num(4); } if (i === 13 && c.i >= 15) { num(4, true); num(6); }

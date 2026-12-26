@@ -23,8 +23,9 @@ SAY = {"Oarai": "\u02c8o\u028a\u0251\u02d0\u0279\u02cca\u026a", "Ibaraki": "\u02
 def phonemes(text, lang):
     say = lambda t: voice.tokenizer.phonemize(t, lang)
     out = say(text)
-    if "urfer A" in text:  # the letter, not the article
-        out = re.sub("(" + re.escape(say("surfer").strip().lstrip("\u02c8")) + "\u0279?) ?(?:\u0250|\u0259)(?= )", "\\1 \u02c8e\u026a", out)
+    for who in ("surfer", "beginner"):  # the letter A, not the article
+        if who[1:] + " A" in text:
+            out = re.sub("(" + re.escape(say(who).strip().lstrip("\u02c8")) + "\u0279?) ?(?:\u0250|\u0259)(?= )", "\\1 \u02c8e\u026a", out)
     for word, sound in SAY.items():
         if word in text:
             out = out.replace(say(word).strip().rstrip("."), sound)

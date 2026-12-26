@@ -1,9 +1,9 @@
 import { THREE, World, Surfer, crowd, track, camera, clamp, lerp, smooth, rng, range } from '../lib/sea.js';
 import { createPlayer } from '../lib/player.js';
 import { narration, seaSound } from '../lib/sound.js';
-const SPEECH = [[0.5,10.3],[11.3,20.3],[21.3,34.5],[38.3,44.3],[45.3,52.5],[53.5,64.4],[65.5,75.8],[76.8,81.2],[83.8,93.4],[96.8,105.5],[106.8,115.9],[116.9,123.7],[125.9,134.2]];
+const SPEECH = [[0.5,10.3],[11.3,20.3],[21.3,34.5],[38.3,44.3],[45.3,52.5],[53.5,64.4],[65.5,75.8],[76.8,81.2],[83.8,96.5],[102.8,111.5],[112.8,121.9],[122.9,129.7],[131.9,140.2]];
 
-const root = document.getElementById('player');
+const root = document.getElementById('player'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HEADS = [0, 1000];
 const chapters = [
   { d: 10.8, clock: '09:50', title: 'Ten minutes on the sand', text: 'Two days before a typhoon, forecast 1.5 m, forty-odd people already out. That was all I checked. I never looked at the current.' },
@@ -14,7 +14,7 @@ const chapters = [
   { d: 12, clock: '10:11', title: 'Fifteen seconds toward the beach: 10 m', text: 'New plan, get to the sand. It only brought the headland closer, with 1.5 m waves breaking on the blocks without a pause. I thought I was going to die here.' },
   { d: 11.3, clock: '10:11', title: 'Last option: turn out to sea', text: 'Water beside a headland almost always drains seaward. The waves might just push me back onto the rocks, but there was nothing else left to try.' },
   { d: 7, clock: '10:12', title: 'Out in seconds', text: 'The rip did in under a minute what I had failed to do in ten: straight out, to the seaward corner of the head.' },
-  { d: 13, clock: '10:12 to 10:13', title: 'Carried around the head', text: 'Before I could think, the northward current took me along the seaward face. If one wave had caught me, the whitewater would have put me into the blocks. None did.' },
+  { d: 19, clock: '10:12 to 10:13', title: 'Carried around the head', text: 'Before I could think, the current took me north along the seaward face. Heavy waves were breaking on both sides of me and exploding on the blocks. If one had caught me, it would have put me into them. None did.' },
   { d: 10, clock: '10:13 to 10:14', title: 'The far side drains out too', text: 'I could not go straight in. The water beside the blocks was running seaward here as well, so I kept working away from the headland until it let go.' },
   { d: 10.1, clock: '10:14 to 10:15', title: 'Then, and only then, in', text: 'About 300 m along, the water finally let me choose a direction. I paddled as hard as I ever have and stood up on the sand.' },
   { d: 9, clock: 'Afterwards', title: 'It was not just me', text: 'Both friends I had paddled out with went through the same thing separately, and each had thought they were going to die.' },
@@ -42,6 +42,9 @@ function start() {
     bounds: { x0: -520, x1: 1400, z0: -60, z1: 356 }, cell: 3, depth,
     solid: (x, z) => HEADS.some(h => { const p = parts(x, z, h); return p.head < 8 || p.trunk <= 0; }) ? 1 : 0,
     churn: (x, z) => { let k = 0; for (const h of HEADS) { const p = parts(x, z, h); k = Math.max(k, smooth(30, 8, p.head) * 1, smooth(9, 0, p.trunk) * .6); } return k; },
+    // Off the north head the sets stand up and break hard, right onto the armour. I passed
+    // between two of them: the crests break ahead of me, then behind me, and always just inshore.
+    heavy: (x, z) => { const f = smooth(122, 88, Math.abs(x)) * smooth(60, 100, z) * smooth(200, 150, z); return [1 + .75 * f, Math.max(smooth(119, 126, z) * smooth(140, 132, z), smooth(76, 92, z) * smooth(140, 132, z) * smooth(55, 45, Math.abs(x - 3))) * smooth(88, 72, Math.abs(x))]; },
     period: 10, H0: 1.75, sx: -.2,
     xs: [...range(-3600, -560, 160), ...range(-520, -170, 6), ...range(-166, 170, 2.5), ...range(174, 620, 5), ...range(630, 1400, 10), ...range(1500, 4600, 180)],
     zs: [...range(-4200, -500, 140), ...range(-460, 60, 11), ...range(66, 150, 2.6), ...range(151, 345, 1.05)]
@@ -70,6 +73,7 @@ function start() {
 
   const sp = []; for (const h of HEADS) { for (let x = -62; x <= 62; x += 6.5) sp.push([h + x, 131, 0, -.6]); for (const s of [-1, 1]) { for (let z = 138; z < 196; z += 8) sp.push([h + s * 65, z, s * .7, 0]); for (let z = 204; z < 300; z += 9) sp.push([h + s * 22, z, s * .5, 0]); } }
   world.spray(sp, 90, 1.25);
+  const burst = []; for (let x = -66; x <= 66; x += 3.6) burst.push([x, 130.5, 0, -.9]); world.spray(burst, 260, 2.1, 3.2, .62, .8); world.spray(burst, 34, 1.75, 3.1, 8, .62);
 
   const teal = '#7ff0ff', rip = '#ff7a4d';
   const flow = world.currents([
@@ -86,8 +90,8 @@ function start() {
     [[496, 272], [480, 238], [440, 215], [385, 210], [320, 208], [250, 208], [170, 207], [94, 207]],
     [[94, 207], [92, 207]], [[92, 207], [86, 207], [80, 207]], [[80, 207], [73, 211], [64, 214.5], [52, 214.5]],
     [[52, 214.5], [55, 216], [64, 216], [76, 207], [82, 193]], [[82, 193], [87, 174], [89, 155], [86, 138]],
-    [[86, 138], [78, 123], [58, 115], [30, 111], [0, 110], [-30, 112], [-58, 118], [-80, 132], [-90, 152]],
-    [[-90, 152], [-110, 166], [-146, 180], [-200, 190], [-250, 198], [-285, 204]], [[-285, 204], [-292, 236], [-298, 270], [-303, 304], [-305, 326]], [[-305, 326], [-305, 326]], [[500, 341], [500, 341]]
+    [[86, 138], [80, 118], [64, 109], [36, 105], [2, 103], [-46, 102], [-74, 104], [-94, 118], [-102, 146]],
+    [[-102, 146], [-117, 163], [-146, 180], [-200, 190], [-250, 198], [-285, 204]], [[-285, 204], [-292, 236], [-298, 270], [-303, 304], [-305, 326]], [[-305, 326], [-305, 326]], [[500, 341], [500, 341]]
   ];
   const along = (p, u) => { const f = clamp(u) * (p.length - 1), k = Math.min(p.length - 2, Math.floor(f)), a = f - k; const q = i => p[clamp(i, 0, p.length - 1)], cr = j => { const [A, B, C, D] = [q(k - 1)[j], q(k)[j], q(k + 1)[j], q(k + 2)[j]]; return .5 * (2 * B + (C - A) * a + (2 * A - 5 * B + 4 * C - D) * a * a + (3 * B - A - 3 * C + D) * a * a * a); }; return [cr(0), cr(1)]; };
   const chAt = t => { let i = chapters.length - 1; while (i && t < S0[i]) i--; return i; };
@@ -113,9 +117,10 @@ function start() {
     { t: S(5), on: pos, a: [15, 5, 11, -13, .4, -6, 46], b: [7.5, 2.7, 7, -13, 1, -6, 52] },
     { t: S(6), on: pos, a: [-5, 2.3, 9, 4, .8, -14, 48], b: [-7, 3.4, 11, 5, .6, -16, 46] },
     { t: S(7), a: [150, 46, 268, 62, 0, 172, 44], b: [156, 60, 230, 50, 0, 150, 44] },
-    { t: S(8), a: [96, 34, 40, 34, 0, 142, 42], b: [40, 20, 56, 12, 0, 140, 42] },
-    { t: S(8) + 5, on: pos, a: [3.5, 1.9, -8, -4, 1.8, 14, 56], b: [4, 1.7, -6, -8, 2, 14, 46] },
-    { t: S(8) + 10.2, a: [-190, 40, 70, -50, 0, 150, 42], b: [-200, 44, 74, -66, 0, 152, 42] },
+    { t: S(8), on: pos, a: [17, 5.5, -10, -10, .5, 6, 50], b: [13, 2.6, -7, -12, 1.2, 9, 50] },
+    { t: S(8) + 5.2, on: pos, a: [4.5, 2.2, -10, -5, 2.2, 14, 54], b: [3.5, 1.8, -8, -7, 3, 14, 50] },
+    { t: S(8) + 10.4, on: pos, a: [-9, 2.4, 8, 12, 1.2, -12, 56], b: [-8, 2, 7, 12, 1.4, -8, 52] },
+    { t: S(8) + 13.2, on: pos, a: [-10, 2.8, -6, 18, 2.6, 9, 48], b: [-13, 4.6, -8, 24, 3.4, 17, 46] },
     { t: S(9), a: [-215, 85, 330, -140, 0, 180, 46], b: [-245, 70, 320, -205, 0, 188, 46] },
     { t: S(10), on: pos, a: [6, 4, -14, 0, .5, 14, 42], b: [10, 3, 9, 0, .9, -6, 44] },
     { t: S(11), a: [90, 260, 560, 105, 0, 215, 50], b: [100, 330, 660, 105, 0, 222, 54] },
@@ -129,7 +134,8 @@ function start() {
     onFrame(t, dt, wall, s) {
       const i = chAt(t), u = (t - S0[i]) / chapters[i].d, p = pos(t), c = cam(t);
       const cd = Math.hypot(c.p[0] - p[0], c.p[1], c.p[2] - p[1]);
-      world.begin(world.clock(dt, t, s), wall); world.view(c.p, c.l, c.f, 0, i > 0 && i < 11 && cd < 32 ? [p[0], world.height(...p) + .7, p[1]] : null);
+      const hit = i === 8 ? [7, 17].reduce((a, h) => { const q = t - S0[8] - h; return a + (q < -.15 ? 0 : q < .1 ? (q + .15) * 4 : Math.exp(-(q - .1) / .9)); }, 0) : 0, shake = calm || cd > 40 ? 0 : hit * .008 * Math.sin(t * 31);
+      world.begin(world.clock(dt, t, s), wall); world.view(c.p, c.l, c.f, shake, i > 0 && i < 11 && cd < 32 ? [p[0], world.height(...p) + .7, p[1]] : null);
       const big = clamp(cd / 45, 1, 5);
       const onSand = i === 0 || i === 12 || i === 11, rate = [0, 5, 4.5, 1.5, 7, 7, 7, 3, 3, 5, 7.5, 0, 0][i];
       const wade = i === 10 ? smooth(.8, .92, u) : 0;
@@ -150,12 +156,12 @@ function start() {
       if (cd > 26 && i > 0 && i < 12) world.label('me', p[0], world.height(...p) + big * .9, p[1], i === 11 ? 'Me' : 'Me', 'tag', '--c:#ffb51f', 0, -16);
       if (i === 0 && root.classList.contains('started')) world.label('pack', 445, 3, 186, 'About forty people, 150 m out', 'soft', '', 0, -26);
       if (i === 2 && u < .36) world.label('gap', p[0] - 4, 2.6, p[1] - 12, 'The pack is 15 m further out', 'soft', '', 0, -22);
-      if (i === 2 && u > .4 || i >= 7 && i <= 9 || i === 11) { world.label('hn', 0, 7, 176, 'North headland', 'soft'); }
+      if (i === 2 && u > .4 || i >= 7 && i <= 9 && cd > 26 || i === 11) { world.label('hn', 0, 7, 176, 'North headland', 'soft'); }
       if (i === 11) { world.label('hs', 1000, 7, 176, 'South headland', 'soft'); if (fo > .5) { world.label('f1', F1[90][0] + 80, 2, F1[90][1] - 46, 'Friend 1', '', 'color:#ffe9b8'); world.label('f2', F2[168][0] - 40, 2, F2[168][1] - 40, 'Friend 2', '', 'color:#bff0e6'); } world.label('in', 500, 2, 331, 'In here', 'tag', '--c:#fff', 0, 22); world.label('out', -305, 2, 331, 'Out here', 'tag', '--c:#fff', 0, 26); }
       if (i === 9) world.label('drain', -92, 1, 186, 'Draining seaward', '', 'color:#ffc4a8', 0, -20);
-      if (i === 7 || i === 8 && c.i === 9) world.label('rip', 92, 1, 158, 'Rip, about 1.5 m/s', '', 'color:#ffc4a8', 0, 26);
+      if (i === 7) world.label('rip', 92, 1, 158, 'Rip, about 1.5 m/s', '', 'color:#ffc4a8', 0, 26);
       if (i === 12 && tagged[2] > .5) { const x0 = CR[PICK].x, sec = Math.min(30, Math.round((t - S0[12]) * 3)); mark.set([[x0, tagged[1]], [(x0 + tagged[0]) / 2, tagged[1]], [tagged[0], tagged[1]]], 1, 1.4); world.label('tag', tagged[0], 5, tagged[1], 'This one', 'tag', '--c:#ffb51f', 0, -14); world.label('sec', x0, 1.5, tagged[1], sec < 30 ? sec + ' seconds' : '30 seconds, 20 m', 'soft', '', 40, 24); } else mark.set([]);
-      voice.frame(t, s, s.on('snd')); sea.frame(t, wall, s, s.on('snd'), { blocks: Math.hypot(near(c.p[0], c.p[2]), c.p[1]), strokes: i > 0 && i < 11 && i !== 3 && !(wade > .5) && cd < 40 ? t * rate / Math.PI : 0, talk: voice.speaking(t) });
+      voice.frame(t, s, s.on('snd')); sea.frame(t, wall, s, s.on('snd'), { blocks: Math.hypot(near(c.p[0], c.p[2]), c.p[1]), strokes: i > 0 && i < 11 && i !== 3 && !(wade > .5) && cd < 40 ? t * rate / Math.PI : 0, talk: voice.speaking(t), slam: hit });
       world.end(i === 0 || i === 12 ? [490, 355] : p);
     }
   });

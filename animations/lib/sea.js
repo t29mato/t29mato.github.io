@@ -63,7 +63,7 @@ uniform vec3 uZen,uHor,uSun,uSunC;
 vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(uHor,uZen,pow(y,.48));float s=max(dot(d,uSun),0.);return c+uSunC*(pow(s,6.)*.16+pow(s,90.)*.35);}`;
 
 export class World {
-  constructor({ canvas, labels, look, bounds, cell = 3, depth, solid = () => 0, churn = () => 0, period, H0, sx, xs, zs, focus = [0, 0] }) {
+  constructor({ canvas, labels, look, bounds, cell = 3, depth, solid = () => 0, churn = () => 0, heavy = null, period, H0, sx, xs, zs, focus = [0, 0] }) {
     Object.assign(this, { canvas, labelBox: labels, bounds, cell, depth, period, H0, sx });
     this.pool = new Map(); this.time = 0;
     const R = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -78,7 +78,7 @@ export class World {
     L.castShadow = true; L.shadow.mapSize.set(2048, 2048); const sc = L.shadow.camera; sc.left = sc.bottom = -70; sc.right = sc.top = 70; sc.far = 400; L.shadow.normalBias = .15;
     this.scene.add(L, L.target, new THREE.HemisphereLight(look.zenith, look.ground || '#8d8672', look.hemi || 1.5));
     const fill = new THREE.DirectionalLight(look.horizon, look.fill ?? 1.1); fill.position.set(-sun.x, .35, -sun.z); this.scene.add(fill);
-    this.solve(solid); this.buildSky(); this.buildSea(churn, look);
+    this.heavy = heavy; this.solve(solid); this.buildSky(); this.buildSea(churn, look);
     this.trails = [];
     this.resize = this.resize.bind(this); new ResizeObserver(this.resize).observe(canvas); this.resize();
   }
@@ -119,6 +119,8 @@ export class World {
       const d = max(.12, D[k]), sh = this.H0 * Math.pow(d0 / d, .25), lee = 1 - .75 * smooth(.6, 4, T[k] - open[k]);
       B[k] = smooth(.62, .95, sh * lee / d); Hh[k] = min(sh * lee, max(.28, d * .82));
       if (D[k] < 0) Hh[k] = .3 * smooth(-1.4, 0, D[k]);
+      // heavy(x, z) -> [height factor, breaking]: water known to break harder than depth alone says
+      else if (this.heavy) { const [m, b] = this.heavy(x0 + (k % nx) * s, z0 + floor(k / nx) * s); Hh[k] *= m; B[k] = max(B[k], b); }
     }
     this.F = { D, T, H: Hh, B, K };
   }
@@ -257,13 +259,13 @@ export class World {
   tetrapods(list) { this.instances(tetrapod(), this.stone(), list); }
   // Spray where the swell meets concrete. Each droplet is a function of the
   // time since the crest reached its own block, so it scrubs with everything else.
-  spray(points, per = 60, power = 1) {
+  spray(points, per = 60, power = 1, life = 2.1, size = 1, alpha = .5) {
     const r = rng(11), P = [], V = [], T = [], X = [];
     for (const [x, z, nx, nz] of points) { const t = this.arrival(x, z); for (let i = 0; i < per; i++) { P.push(x + (r() - .5) * 5, .2 + r() * .8, z + (r() - .5) * 5); const u = (2.2 + 6.4 * r() * r()) * power, k = r() * 2.4; V.push(nx * k + (r() - .5) * 2.4, u, nz * k + (r() - .5) * 2.4); T.push(t + r() * .35, r()); X.push(x); } }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('aV', new THREE.Float32BufferAttribute(V, 3)); geo.setAttribute('aT', new THREE.Float32BufferAttribute(T, 2));
-    const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...this.u, uPx: this.px = { value: 600 } }, vertexShader: NOISE + `uniform float uT,uP,uPx;attribute vec3 aV;attribute vec2 aT;varying float vA;
-      void main(){float q=(uT-aT.x)/uP,n=floor(q),s=(q-n)*uP;float m=.75+.6*h1(n*3.7+floor(position.x/9.));vec3 p=position+aV*vec3(1.,m,1.)*s;p.y-=4.9*s*s;vA=(1.-smoothstep(.7,2.1,s))*step(-.6,p.y)*(.35+.6*aT.y);vec4 v=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp(uPx*(.05+.2*aT.y*aT.y+s*.34)/-v.z,1.,90.);gl_Position=vA<=0.?vec4(2.,2.,2.,1.):projectionMatrix*v;}`,
-      fragmentShader: `uniform vec3 uHor;varying float vA;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.0,d)*vA*.5;gl_FragColor=vec4(uHor*.5+.52,a);
+    const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...this.u, uPx: this.px ||= { value: 600 }, uL: { value: new THREE.Vector3(life, size, alpha) } }, vertexShader: NOISE + `uniform float uT,uP,uPx;uniform vec3 uL;attribute vec3 aV;attribute vec2 aT;varying float vA;varying vec2 vO;
+      void main(){float q=(uT-aT.x)/uP,n=floor(q),s=(q-n)*uP;float m=.75+.6*h1(n*3.7+floor(position.x/9.));vec3 p=position+aV*vec3(1.,m,1.)*s;p.y-=4.9*s*s;vA=(1.-smoothstep(uL.x*.33,uL.x,s))*step(-.6,p.y)*(.35+.6*aT.y);vO=vec2(aT.y*7.,fract(aT.y*91.7));vec4 v=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp(uPx*uL.y*(.05+.2*aT.y*aT.y+s*.34)/-v.z,1.,90.*uL.y);gl_Position=vA<=0.?vec4(2.,2.,2.,1.):projectionMatrix*v;}`,
+      fragmentShader: `uniform vec3 uHor,uL;uniform sampler2D uN;varying float vA;varying vec2 vO;void main(){float d=length(gl_PointCoord-.5);float n=uL.y>2.?smoothstep(.35,.75,texture2D(uN,gl_PointCoord*.16+vO).r+.25-d*.6):1.;float a=smoothstep(.5,.0,d)*vA*uL.z*n;gl_FragColor=vec4(uHor*.5+.52,a);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       }` });
@@ -313,13 +315,14 @@ export class World {
   }
   end(focus) {
     const L = this.sunLight; L.target.position.set(focus[0], 0, focus[1]); L.position.copy(L.target.position).addScaledVector(this.sunDir, 160);
-    const v = new THREE.Vector3(), seen = new Set();
+    const v = new THREE.Vector3(), seen = new Set(), tags = [];
     for (const q of this.want) {
       v.set(q.x, q.y, q.z).project(this.camera); if (v.z > 1 || abs(v.x) > 1.05 || abs(v.y) > 1.05) continue;
       let e = this.pool.get(q.id); if (!e) { e = document.createElement('div'); this.labelBox.append(e); this.pool.set(q.id, e); }
       const k = 'lb ' + q.cls; if (e.className !== k) e.className = k; if (e.textContent !== q.text) e.textContent = q.text; if (e.dataset.s !== q.style) { e.style.cssText = q.style; e.dataset.s = q.style; }
       e.style.display = ''; const w = e.offsetWidth; const X = clamp((v.x + 1) / 2 * this.w + q.dx, w / 2 + 8, this.w - w / 2 - 8);
-      e.style.transform = `translate(${X.toFixed(1)}px,${((1 - v.y) / 2 * this.h + q.dy).toFixed(1)}px) translate(-50%,-50%)`; seen.add(q.id);
+      let Y = (1 - v.y) / 2 * this.h + q.dy; if (q.cls === 'tag') { for (let n = 0; n < 6; n++) for (const [a, b, c] of tags) if (abs(a - X) < (c + w) / 2 + 3 && abs(b - Y) < 24) Y = b - 24; tags.push([X, Y, w]); } // name tags stack instead of overlapping
+      e.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translate(-50%,-50%)`; seen.add(q.id);
     }
     for (const [id, e] of this.pool) if (!seen.has(id)) e.style.display = 'none';
     this.renderer.render(this.scene, this.camera);
