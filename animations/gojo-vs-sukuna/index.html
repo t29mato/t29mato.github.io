@@ -15,6 +15,7 @@
 .void{background:#123a9c;color:#eef4ff;--dim:#c5d6ff}.shrine{background:#a3151c;color:#fff1ec;--dim:#ffd0c6}
 .split h2{font:var(--display);font-size:clamp(34px,5vw,68px);margin:0 0 16px}.split p{margin:0;max-width:44ch;font-size:18px}
 .player:not(.ready):not(.failed) .go{opacity:.55;pointer-events:none}
+.player:not(.ready):not(.failed) .go::after{content:"(loading)";margin-left:.4em}
 @media(max-width:760px){.stage::after{background:linear-gradient(to bottom,rgba(8,10,34,.85),rgba(8,10,34,.3) 55%,rgba(8,10,34,0))}.split{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
