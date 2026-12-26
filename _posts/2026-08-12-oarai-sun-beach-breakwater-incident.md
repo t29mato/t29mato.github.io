@@ -14,7 +14,7 @@ I wasn't there. The account comes from participant E, the most experienced perso
 
 **Update, December 2026:** the original two-minute video has been replaced by a 3D reconstruction drawn live in the browser, rebuilt from the same brief with Claude Opus 5.6. Two things the video got wrong now follow the brief: the surfers are on the north side of the breakwater, and both rental boards are destroyed. The building notes at the end describe the August video.
 
-**Correction, December 2026:** this post first described B as a beginner. B is an intermediate surfer, and the text and animation now say so. D raised the alarm and took no part in the tow, which the animation now makes clear.
+**Correction, December 2026:** this post first described B as a beginner. B is an intermediate surfer, and the text and animation now say so. D raised the alarm and took no part in the tow. Only A was towed: B and C paddled themselves.
 
 ## Why a question form rather than a chat
 
@@ -38,7 +38,7 @@ C, also an intermediate, climbs onto the blocks, braces against the sets, hauls 
 E's part is the interesting one, because it is three deliberate judgements in a row:
 
 1. He does not cut straight across to ④. He paddles out and comes back in from seaward — going around is faster than fighting sets broadside.
-2. He treats ④ as a pause, not a rescue. It is metres from the rocks, and one more set puts them back in. He puts both of them on his board, has them hold his leash, and tows them 30 m further offshore to ⑥ while C pushes from behind.
+2. He treats ④ as a pause, not a rescue. It is metres from the rocks, and one more set puts them back in. He puts A on his board, has him hold his leash, and tows him 30 m further offshore to ⑥. B and C paddle out under their own power.
 3. At ⑥ he waits for a lull, and the lull never comes. After ten to fifteen minutes he stops waiting and uses the sets instead: *when a big one comes, hold your breath and do not let go of the board.* Three or four waves carry them to standing depth.
 
 ## The one thing worth taking away

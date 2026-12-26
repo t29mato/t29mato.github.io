@@ -1,7 +1,7 @@
 import { THREE, World, Surfer, boardGeometry, track, camera, clamp, lerp, smooth, rng, range, segDist } from '../lib/sea.js';
 import { createPlayer } from '../lib/player.js';
 import { narration, seaSound } from '../lib/sound.js';
-const SPEECH = [[0.5,9.3],[10.3,17.9],[19.0,26.8],[27.8,35.1],[37.8,44.5],[45.8,53.3],[54.8,58.9],[61.8,73.2],[74.8,81.6],[86.8,92.1],[93.8,100.8],[102.8,110.5],[111.8,118.5],[120.8,128.8],[132.8,139.9],[141.8,149.9],[153.8,160.0],[161.8,167.9]];
+const SPEECH = [[0.5,9.3],[10.3,17.9],[19.0,26.8],[27.8,35.1],[37.8,44.5],[45.8,53.3],[54.8,58.9],[61.8,73.2],[74.8,81.6],[86.8,92.1],[93.8,100.8],[102.8,110.5],[111.8,118.5],[120.8,129.9],[132.8,139.9],[141.8,149.9],[153.8,160.0],[161.8,167.9]];
 
 const root = document.getElementById('player');
 const chapters = [
@@ -18,7 +18,7 @@ const chapters = [
   { d: 9, clock: 'The alarm', title: 'Surfer D raises the alarm', text: 'D shouts and points at 4. Twenty metres away, Experienced E has just ridden a wave in, and sees it.' },
   { d: 9, clock: 'The approach', title: 'E goes out and around', text: 'Not straight across. Paddling out and coming back from seaward is faster than fighting the sets broadside.' },
   { d: 9, clock: 'The third judgement', title: '“You’re OK, you’re OK.”', text: 'A and B are hanging off a single board, A exhausted. E decides this is not a rescue yet. It is a pause, in the wrong place.' },
-  { d: 12, clock: 'About 5 minutes', title: 'Thirty metres straight into the swell', text: 'A and B lie on E’s board, holding his leash. E tows, C pushes from behind. It felt like ten minutes.' },
+  { d: 12, clock: 'About 5 minutes', title: 'Thirty metres straight into the swell', text: 'A lies on E’s board, holding his leash, and E tows him. B and C paddle themselves alongside. It felt like ten minutes.' },
   { d: 9, clock: '10 to 15 minutes', title: 'Waiting for a lull that never comes', text: 'The pull toward the rocks is gone. “We’re all right now.” But the sets toward the beach do not ease.' },
   { d: 12, clock: 'The fourth judgement', title: 'So they use the waves', text: '“When a big one comes, hold your breath, and do not let go of the board.” Three or four big ones carry them in.' },
   { d: 8, clock: 'Standing depth', title: 'Nobody drowned', text: 'Beginner A has cuts from the tetrapods. Both rental boards are destroyed, ¥40,000 each.' },
@@ -85,6 +85,10 @@ function start() {
   };
   const yawOf = (f, t) => { const a = f(t - .35), b = f(t + .35), dx = b[0] - a[0], dz = b[1] - a[1]; return Math.hypot(dx, dz) < .03 ? null : Math.atan2(-dx, -dz); };
   const tow = t => path.A(t), towYaw = track([[S(13), .85], [S(14), .75], [S(14) + 2, .3], [S(15), .3], [S(15) + 2, 2.8], [S(16), 2.75]]);
+  let sc = () => 1; // how much a figure is enlarged for the current camera
+  // B and C paddle themselves: B off the tow's left side, C off its right and a little behind; [across, back] in metres, opening out from 4
+  const OFF = { B: [-3.4, .4], C: [3.6, 2.2] }, beside = (t, k) => { const q = path.A(t), y = +towYaw(t), g = sc(...q), o = smooth(S(13) + .6, S(13) + 3.5, t), [a, b] = OFF[k], w = lerp(.55, 1, o) * g; return [q[0] + (Math.cos(y) * a + Math.sin(y) * b) * w, q[1] + (-Math.sin(y) * a + Math.cos(y) * b) * w]; };
+  const resting = t => t > S(14) + 1.2 && t < S(15);
   const last = {}; const face = (k, t, d) => { const y = yawOf(path[k], t); if (y !== null) last[k] = y; return y ?? last[k] ?? d; };
 
   const chain = world.ribbon('#ffffff', 5), tail = world.ribbon('#ff6a4a', 3.5), eTrail = world.ribbon('#8cc4ff', 3.5), leash = world.ribbon('#10181b', 2.5), point = world.ribbon('#ffffff', 2, 2.2);
@@ -121,7 +125,7 @@ function start() {
     onFrame(t, dt, wall, s) {
       let i = chapters.length - 1; while (i && t < S(i)) i--; const u = (t - S(i)) / chapters[i].d, c = cam(t);
       world.begin(world.clock(dt, t, s), wall); world.view(c.p, c.l, c.f, 0, Math.hypot(c.p[0] - c.l[0], c.p[2] - c.l[2]) < 24 ? [c.l[0], Math.max(c.l[1], world.height(c.l[0], c.l[2]) + .6), c.l[2]] : null);
-      const sc = (x, z) => clamp(Math.hypot(c.p[0] - x, c.p[1], c.p[2] - z) / 38, 1, 3), on = [], kl = sc(...P[7]), name = (k, x, z, y = 1.2) => on.push([k, x, z, y]);
+      sc = (x, z) => clamp(Math.hypot(c.p[0] - x, c.p[1], c.p[2] - z) / 38, 1, 3); const on = [], kl = sc(...P[7]), name = (k, x, z, y = 1.2) => on.push([k, x, z, y]);
       const towing = t >= S(13) + 1, last16 = i >= 16, stand = last16 ? 1 : smooth(S(16) - 1.2, S(16) - .2, t);
 
       // A
@@ -132,13 +136,13 @@ function start() {
         else { const early = t < S(3); F.A.set({ x, z, yaw: early ? .5 : lerp(.5, .1, smooth(S(3), S(4), t)), pose: early ? 'sit' : t < S(3) + 1.5 ? ['sit', 'help', smooth(S(3), S(3) + 1.5, t)] : t < S(5) + 3 ? 'help' : 'hang', phase: wall * 4, board: t < S(6), scale: k }); name('A', x, z); } }
       // B
       { let [x, z] = path.B(t); const k = sc(x, z);
-        if (towing && !last16) { const q = path.A(t); F.B.set({ x: q[0], z: q[1], yaw: towYaw(t), pose: 'lieFront', board: false, scale: k }); const y = towYaw(t); name('B', q[0] - Math.sin(y) * .75 * k, q[1] - Math.cos(y) * .75 * k); }
+        if (towing && !last16) { const q = beside(t, 'B'), k = sc(...q); F.B.set({ x: q[0], z: q[1], yaw: +towYaw(t) + .05 * Math.sin(wall * .5), pose: resting(t) ? 'sit' : 'prone', phase: wall * 5.2 + 1, scale: k }); name('B', ...q); }
         else if (last16) F.B.set({ x: P[7][0] + 1.5, z: P[7][1] + .5, y: -bed(P[7][0] + 1.5, P[7][1]) + .35, yaw: 2.7, pose: 'wade', phase: wall * .6 + 1, board: false, scale: kl }), name('B', P[7][0] + 1.5, P[7][1] + .5, 1.7);
         else { const mv = t > S(4) + 2 && t < S(5) + 3, off = t > S(6); F.B.set({ x, z, yaw: mv ? face('B', t, .6) : t < S(4) + 2 ? .4 : .2, pose: mv ? 'prone' : t < S(4) + 2 ? 'sit' : 'hangL', phase: wall * 6, board: !off, scale: k }); name('B', x, z); } }
       // the single board A and B hang off at 4 is C's
       { const [x, z] = path.C(t), k = sc(x, z);
         if (last16) F.C.set({ x: P[7][0] + 3.2, z: P[7][1] - .6, y: -bed(P[7][0] + 3.2, P[7][1] - .6) + .35, yaw: 2.9, pose: 'wade', phase: wall * .6 + 2, board: false, scale: kl }), name('C', P[7][0] + 3.2, P[7][1] - .6, 1.7);
-        else if (towing) { const q = path.A(t); F.C.set({ x: q[0], z: q[1], yaw: towYaw(t), pose: 'push', phase: wall * 3, board: false, scale: k }); const y = towYaw(t); name('C', q[0] + Math.sin(y) * 1.7 * k, q[1] + Math.cos(y) * 1.7 * k, .9); }
+        else if (towing) { const q = beside(t, 'C'), k = sc(...q); F.C.set({ x: q[0], z: q[1], yaw: +towYaw(t) + .05 * Math.sin(wall * .43 + 2), pose: resting(t) ? 'sit' : 'prone', phase: wall * 5.7, scale: k }); name('C', ...q); }
         else if (t > S(8) + 2 && t < S(9) - .4) { const up = smooth(S(8) + 2, S(8) + 3.4, t) * smooth(S(9), S(9) - 2.6, t); F.C.set({ x, z, y: lerp(world.height(x, z), 1.55, up), yaw: 1.25 + .5 * smooth(S(8) + 3, S(8) + 4, t), pose: 'brace', board: false, scale: 1 }); name('C', x, z, 3); }
         else { const mv = t > S(5) && t < S(8) + 2; F.C.set({ x, z, yaw: mv ? face('C', t, -.6) : .3, pose: mv ? 'prone' : t < S(5) ? 'sit' : 'hang', phase: wall * 6, board: t < S(8) + 2, scale: k }); name('C', x, z); } }
       // D
